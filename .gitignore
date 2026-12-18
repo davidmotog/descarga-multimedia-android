@@ -1,0 +1,11 @@
+tools/
+.gradle/
+**/build/
+local.properties
+*.apk
+*.jks
+*.keystore
+.idea/
+*.iml
+
+SHA256SUMS.txt

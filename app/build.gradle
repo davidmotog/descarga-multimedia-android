@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' version '8.9.2' }
+
+android {
+    namespace 'com.davidmotog.descargamultimedia'
+    compileSdk 35
+    sourceSets.main.res.srcDir("$buildDir/generated/motor/res")
+    defaultConfig {
+        applicationId 'com.davidmotog.descargamultimedia'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.2026.12.17'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        resources { merges += ['META-INF/LICENSE*', 'META-INF/NOTICE*'] }
+    }
+}
+
+dependencies {
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Sustituye el extractor incluido en el AAR por una versión verificada al compilar.
+def motor = layout.buildDirectory.file('generated/motor/res/raw/ytdlp')
+def prepararMotor = tasks.register('prepararMotor') {
+    outputs.file(motor)
+    doLast {
+        def archivo = motor.get().asFile
+        archivo.parentFile.mkdirs()
+        def url = new URI('https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp').toURL()
+        def datos = url.bytes
+        def sha = java.security.MessageDigest.getInstance('SHA-256').digest(datos).encodeHex().toString()
+        if (sha != '64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf')
+            throw new GradleException('SHA-256 de yt-dlp incorrecto')
+        archivo.bytes = datos
+    }
+}
+tasks.named('preBuild').configure { dependsOn prepararMotor }
